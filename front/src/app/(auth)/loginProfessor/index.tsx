@@ -1,18 +1,8 @@
 import { useState } from 'react';
-import {
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View, } from 'react-native';
 import { Fontisto, Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
-
 import { login, mensagemDeErro } from '@/features/auth/authService';
 import { useSessao } from '@/features/auth/SessaoContext';
 
@@ -211,7 +201,7 @@ export default function LoginScreen() {
               disabled={carregando}
             >
               <LinearGradient
-                colors={['#A855F7', '#7E22CE']}
+                colors={['#963be0', '#AA7BD4']}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 0 }}
                 style={styles.loginButton}

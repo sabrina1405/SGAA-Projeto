@@ -1,14 +1,5 @@
 import { useState } from 'react';
-import {
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View, } from 'react-native';
 import { Feather, Fontisto, Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
@@ -18,6 +9,7 @@ import {
   redefinirSenha,
   solicitarRecuperacaoSenha,
 } from '@/features/auth/authService';
+import { green } from 'react-native-reanimated/lib/typescript/Colors';
 
 function senhaValida(senha: string) {
   const especiais = senha.replace(/[a-zA-Z0-9\s]/g, '').length;
@@ -30,6 +22,13 @@ function senhaValida(senha: string) {
   );
 }
 
+const webNoOutline =
+  Platform.OS === 'web'
+    ? ({ outlineStyle: 'none', outlineWidth: 0 } as object)
+    : undefined;
+
+type CampoFoco = 'email' | 'senha' | null;
+
 export default function RecuperarSenhaScreen() {
   const router = useRouter();
   const [email, setEmail] = useState('');
@@ -38,6 +37,7 @@ export default function RecuperarSenhaScreen() {
   const [codigoSolicitado, setCodigoSolicitado] = useState(false);
   const [mostrarSenha, setMostrarSenha] = useState(false);
   const [carregando, setCarregando] = useState(false);
+  const [focoCampo, setFocoCampo] = useState<CampoFoco>(null);
   const [erro, setErro] = useState('');
 
   async function solicitarCodigo() {
@@ -93,9 +93,9 @@ export default function RecuperarSenhaScreen() {
       style={styles.container}
     >
       <LinearGradient
-        colors={['#84009A', '#B2006C', '#D4481A', '#9B6A88', '#4B78E3']}
-        start={{ x: 0.15, y: 0 }}
-        end={{ x: 0.9, y: 1 }}
+        colors={['#3B0764', '#6B21A8', '#8B5CF6']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
         style={styles.card}
       >
         <View style={styles.logo}>
@@ -107,19 +107,31 @@ export default function RecuperarSenhaScreen() {
           <Text style={styles.titulo}>Recuperação de Senha</Text>
         </View>
 
-        <View style={styles.inputContainer}>
-          <Fontisto name="email" size={20} color="#666" />
-          <TextInput
-            value={email}
-            onChangeText={setEmail}
-            placeholder="E-mail"
-            placeholderTextColor="#666"
-            keyboardType="email-address"
-            autoCapitalize="none"
-            editable={!codigoSolicitado}
-            style={styles.input}
-          />
-        </View>
+          <View style={styles.formContainer}>
+            <View
+              style={[
+                styles.inputContainer,
+                focoCampo === 'email' && styles.inputContainerFocused,
+              ]}
+            >
+              <Fontisto
+                name="email"
+                size={18}
+                color={focoCampo === 'email' ? '#6B21A8' : '#9CA3AF'}
+              />
+              <TextInput
+                value={email}
+                onChangeText={setEmail}
+                onFocus={() => setFocoCampo('email')}
+                onBlur={() => setFocoCampo(null)}
+                placeholder="E-mail"
+                placeholderTextColor="#9CA3AF"
+                keyboardType="email-address"
+                autoCapitalize="none"
+                underlineColorAndroid="transparent"
+                style={[styles.input, webNoOutline]}
+              />
+            </View>
 
         {codigoSolicitado && (
           <>
@@ -137,7 +149,7 @@ export default function RecuperarSenhaScreen() {
             </View>
 
             <Pressable style={styles.reenviarContainer} onPress={solicitarCodigo} disabled={carregando}>
-              <Text style={styles.reenviar}>Reenviar código</Text>
+              <Text style={[styles.voltarTexto, webNoOutline]}>Reenviar código</Text>
             </Pressable>
 
             <Text style={styles.label}>Insira sua nova senha</Text>
@@ -166,7 +178,12 @@ export default function RecuperarSenhaScreen() {
         {erro ? <Text style={styles.erroTexto}>{erro}</Text> : null}
 
         <Pressable style={styles.botaoContainer} onPress={confirmar} disabled={carregando}>
-          <LinearGradient colors={['rgba(99, 162, 86, 1)', 'rgba(8, 71, 25, 1)']} style={styles.botao}>
+          <LinearGradient
+            colors={['#963be0', '#AA7BD4']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 0 }}
+            style={styles.botao}
+            >
             {carregando ? (
               <ActivityIndicator color="#FFFFFF" />
             ) : (
@@ -177,9 +194,10 @@ export default function RecuperarSenhaScreen() {
           </LinearGradient>
         </Pressable>
 
-        <Pressable style={styles.voltar} onPress={() => router.back()}>
-          <Text style={styles.voltarTexto}>Voltar para o login</Text>
+        <Pressable style={styles.voltar} onPress={() => router.push('/loginProfessor')}>
+          <Text style={[styles.voltarTexto, webNoOutline]}>Voltar para o login</Text>
         </Pressable>
+        </View>
       </LinearGradient>
     </KeyboardAvoidingView>
   );
@@ -189,16 +207,33 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   card: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24 },
   logo: {
-    width: 64,
-    height: 64,
+    width: 72,
+    height: 72,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#F3EAF5',
-    borderRadius: 18,
-    marginBottom: 18,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 20,
+    marginBottom: 16,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.15,
+    shadowRadius: 10,
+    elevation: 6,
   },
-  logoText: { color: '#84009A', fontSize: 17, fontWeight: '800' },
-  subtitle: { color: '#FFFFFF', fontSize: 14, paddingVertical: 20, fontWeight: '300', textAlign: 'center' },
+  logoText: { 
+    color: '#6B21A8', 
+    fontSize: 20, 
+    fontWeight: '900',
+    letterSpacing: 1
+  },
+  subtitle: { 
+    color: '#E9D5FF',
+    fontSize: 13,
+    fontWeight: '400',
+    textAlign: 'center',
+    paddingHorizontal: 12, 
+    marginBottom: 24,
+  },
   tituloContainer: {
     width: '82%',
     maxWidth: 360,
@@ -210,26 +245,59 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(243, 234, 245, 0.2)',
   },
   titulo: { color: '#FFFFFF', fontSize: 14, fontWeight: '700' },
+  formContainer: { width: '100%', maxWidth: 360, alignSelf: 'center' },
   inputContainer: {
-    width: '82%',
-    maxWidth: 360,
-    height: 44,
-    backgroundColor: '#F2F2F2',
+    height: 52,
+    backgroundColor: '#FFFFFF',
     borderRadius: 14,
+    borderWidth: 1.5,
+    borderColor: 'transparent',
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 18,
-    marginBottom: 16,
+    paddingHorizontal: 16,
+    marginTop: 12,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 4,
+    elevation: 2,
   },
-  input: { flex: 1, marginLeft: 14, color: '#222', fontWeight: '600' },
-  separator: { width: 1, height: 20, backgroundColor: '#D6D6D6', marginRight: 12 },
-  label: { width: '82%', maxWidth: 360, marginBottom: 8, color: '#FFFFFF', fontSize: 12 },
-  reenviarContainer: { width: '82%', maxWidth: 360, alignItems: 'flex-end', marginBottom: 16 },
-  reenviar: { color: '#FFFFFF', fontSize: 12, textDecorationLine: 'underline' },
-  erroTexto: { width: '82%', maxWidth: 360, color: '#FFE2E2', fontSize: 12, textAlign: 'center', marginBottom: 12 },
-  botaoContainer: { width: 170 },
-  botao: { height: 42, borderRadius: 8, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 },
-  botaoTexto: { color: '#FFFFFF', fontSize: 12, fontWeight: '700' },
-  voltar: { marginTop: 16 },
-  voltarTexto: { color: '#FFFFFF', fontSize: 12, textDecorationLine: 'underline' },
+  inputContainerFocused: {
+    borderColor: '#C084FC',
+  },
+  input: { 
+    flex: 1, 
+    marginLeft: 14, 
+    color: '#222', 
+    fontWeight: '600',
+  },
+  separator: { width: 1 , height: 20, backgroundColor: '#D6D6D6', marginRight: 12 },
+  label: {
+    width: '100%',
+    marginTop: 16,
+    marginBottom: 0,
+    color: '#FFFFFF',
+    fontSize: 14,
+    fontWeight: '700',
+    textAlign: 'left',
+  },
+  reenviarContainer: { width: '100%', alignItems: 'center', marginTop: 8, marginBottom: 4 },
+  erroTexto: { color: '#FCA5A5', fontSize: 13, textAlign: 'center', marginTop: 12, fontWeight: '500' },
+  botaoContainer: { width: '100%', justifyContent: 'center', alignItems: 'center', marginTop: 20, alignSelf: 'center' },
+  botao: { 
+    width: '100%',
+    height: 52,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#7E22CE',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  botaoTexto: { color: '#FFFFFF', fontSize: 16, fontWeight: '700' },
+  voltar: { marginTop: 16, justifyContent:"center", alignItems:"center" },
+  voltarTexto: { color: '#E9D5FF', fontSize: 13, fontWeight: '500' },
+
 });
